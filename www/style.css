@@ -15,3 +15,6 @@
 .header{padding:4px 0 3px}
 .header .title{display:flex;align-items:center;justify-content:center;width:100%;margin:0 auto}
 .header .brand-logo{display:block;width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.2))}
+
+.sound-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}.sound-controls .sound-toggle{margin:0;padding:7px 10px;font-size:12px}
+@media(max-width:380px){.sound-controls{gap:5px}.sound-controls .sound-toggle{padding:6px 8px;font-size:11px}}
