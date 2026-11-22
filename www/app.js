@@ -12,11 +12,24 @@ let state=null;
 let exitRequested=false;
 // Premium offline Ludo audio: locally synthesized music + separate action effects.
 let audioContext=null,audioMaster=null,audioCompressor=null,musicTimer=null,musicStep=0;
-let soundEnabled=true;
-try { soundEnabled = localStorage.getItem('ludoSoundEnabled') !== 'false'; } catch (_) {}
-function updateSoundButton(){const b=$('soundToggle');if(!b)return;b.textContent=soundEnabled?'🔊 Sound ON':'🔇 Sound OFF';b.setAttribute('aria-pressed',String(soundEnabled));b.classList.toggle('sound-off',!soundEnabled);}
+let bgSoundEnabled=true,effectSoundEnabled=true;
+try {
+ bgSoundEnabled=localStorage.getItem('ludoBgSoundEnabled')!=='false';
+ effectSoundEnabled=localStorage.getItem('ludoEffectSoundEnabled')!=='false';
+ const legacy=localStorage.getItem('ludoSoundEnabled');
+ if(legacy!==null && localStorage.getItem('ludoBgSoundEnabled')===null && localStorage.getItem('ludoEffectSoundEnabled')===null){
+  bgSoundEnabled=legacy!=='false';effectSoundEnabled=legacy!=='false';
+  localStorage.setItem('ludoBgSoundEnabled',String(bgSoundEnabled));
+  localStorage.setItem('ludoEffectSoundEnabled',String(effectSoundEnabled));
+ }
+} catch (_) {}
+function updateSoundButtons(){
+ const bg=$('bgSoundToggle'),fx=$('effectSoundToggle');
+ if(bg){bg.textContent=bgSoundEnabled?'🎵 BG Sound ON':'🔇 BG Sound OFF';bg.setAttribute('aria-pressed',String(bgSoundEnabled));bg.classList.toggle('sound-off',!bgSoundEnabled);}
+ if(fx){fx.textContent=effectSoundEnabled?'🔔 Effect Sound ON':'🔕 Effect Sound OFF';fx.setAttribute('aria-pressed',String(effectSoundEnabled));fx.classList.toggle('sound-off',!effectSoundEnabled);}
+}
 function ensureAudio(){
- if(!soundEnabled)return null;
+ if(!effectSoundEnabled)return null;
  try{
   const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return null;
   if(!audioContext){audioContext=new Ctx();audioMaster=audioContext.createGain();audioCompressor=audioContext.createDynamicsCompressor();audioCompressor.threshold.value=-16;audioCompressor.knee.value=18;audioCompressor.ratio.value=4;audioCompressor.attack.value=.004;audioCompressor.release.value=.18;audioMaster.gain.value=.92;audioMaster.connect(audioCompressor);audioCompressor.connect(audioContext.destination);}
@@ -60,13 +73,15 @@ function stopBackgroundMusic(){
  const music=$('bgMusic');if(music){music.pause();music.currentTime=0;}
 }
 function startBackgroundMusic(){
- stopBackgroundMusic();if(!soundEnabled||!state||state.gameOver)return;
+ stopBackgroundMusic();if(!bgSoundEnabled||!state||state.gameOver)return;
  const music=$('bgMusic');if(!music)return;
  music.volume=0.38;
  const playPromise=music.play();
  if(playPromise&&typeof playPromise.catch==='function')playPromise.catch(()=>{});
 }
-$('soundToggle').addEventListener('click',()=>{soundEnabled=!soundEnabled;try{localStorage.setItem('ludoSoundEnabled',String(soundEnabled));}catch(_){}if(soundEnabled){playSound('tap');if(state)startBackgroundMusic();}else stopBackgroundMusic();updateSoundButton();});updateSoundButton();
+$('bgSoundToggle').addEventListener('click',()=>{bgSoundEnabled=!bgSoundEnabled;try{localStorage.setItem('ludoBgSoundEnabled',String(bgSoundEnabled));}catch(_){}if(bgSoundEnabled){if(state)startBackgroundMusic();}else stopBackgroundMusic();updateSoundButtons();});
+$('effectSoundToggle').addEventListener('click',()=>{effectSoundEnabled=!effectSoundEnabled;try{localStorage.setItem('ludoEffectSoundEnabled',String(effectSoundEnabled));}catch(_){}if(effectSoundEnabled)playSound('tap');updateSoundButtons();});
+updateSoundButtons();
 function buildNames(){const n=Number($('playerCount').value);const ps=n===2?['Green','Red']:n===3?['Green','Blue','Red']:ORDER;const holder=$('nameInputs');holder.innerHTML='';ps.forEach((p,i)=>{const wrap=document.createElement('label');wrap.className='name-field';wrap.innerHTML=`${p} player<input maxlength="12" autocomplete="off" value="${p}" aria-label="${p} player name">`;wrap.querySelector('input').dataset.player=p;holder.appendChild(wrap)});}
 $('playerCount').addEventListener('change',buildNames);buildNames();
 function pathForGreen(){const p=[];for(let i=1;i<6;i++)p.push([i,6]);for(let i=5;i>=0;i--)p.push([6,i]);p.push([7,0],[8,0]);for(let i=1;i<6;i++)p.push([8,i]);for(let i=9;i<15;i++)p.push([i,6]);p.push([14,7],[14,8]);for(let i=13;i>8;i--)p.push([i,8]);for(let i=9;i<15;i++)p.push([8,i]);p.push([7,14],[6,14]);for(let i=13;i>8;i--)p.push([6,i]);for(let i=5;i>=0;i--)p.push([i,8]);p.push([0,7],[0,6]);for(let i=1;i<7;i++)p.push([i,7]);return p;}
