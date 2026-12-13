@@ -164,16 +164,16 @@ function captureDiceValues(){
     if(same(cell,state.paths[op][otherPos])){canCapture=true;break;}
    }
   }
-  if(canCapture)values.push(dice);
+  if(canCapture&&!(state.sixStreak>=2&&dice===6))values.push(dice);
  }
  return values;
 }
 function chooseDiceValue(){
  const captureValues=captureDiceValues();
- const weights=state.sixStreak>=2?[.196,.196,.196,.196,.196,.02]:[.13,.13,.13,.13,.13,.35];
+ const weights=state.sixStreak>=2?[.196,.196,.196,.196,.196,.02]:[.14,.14,.14,.14,.14,.30];
  if(!captureValues.length)return weightedDice(weights);
  if(captureValues.length===6)return 1+Math.floor(Math.random()*6);
- if(Math.random()<.35)return captureValues[Math.floor(Math.random()*captureValues.length)];
+ if(Math.random()<.30)return captureValues[Math.floor(Math.random()*captureValues.length)];
  const other=weights.map((w,i)=>captureValues.includes(i+1)?0:w);
  return weightedDice(other);
 }
