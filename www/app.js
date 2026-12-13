@@ -25,8 +25,8 @@ try {
 } catch (_) {}
 function updateSoundButtons(){
  const bg=$('bgSoundToggle'),fx=$('effectSoundToggle');
- if(bg){bg.textContent=bgSoundEnabled?'🎵 BG Sound ON':'🔇 BG Sound OFF';bg.setAttribute('aria-pressed',String(bgSoundEnabled));bg.classList.toggle('sound-off',!bgSoundEnabled);}
- if(fx){fx.textContent=effectSoundEnabled?'🔔 Effect Sound ON':'🔕 Effect Sound OFF';fx.setAttribute('aria-pressed',String(effectSoundEnabled));fx.classList.toggle('sound-off',!effectSoundEnabled);}
+ if(bg){bg.textContent=bgSoundEnabled?'🎵 Music':'🔇 Music';bg.setAttribute('aria-pressed',String(bgSoundEnabled));bg.classList.toggle('sound-off',!bgSoundEnabled);}
+ if(fx){fx.textContent=effectSoundEnabled?'🔔 FX':'🔕 FX';fx.setAttribute('aria-pressed',String(effectSoundEnabled));fx.classList.toggle('sound-off',!effectSoundEnabled);}
 }
 function ensureAudio(){
  if(!effectSoundEnabled)return null;
@@ -173,7 +173,7 @@ function chooseDiceValue(){
  const weights=state.sixStreak>=2?[.196,.196,.196,.196,.196,.02]:[.13,.13,.13,.13,.13,.35];
  if(!captureValues.length)return weightedDice(weights);
  if(captureValues.length===6)return 1+Math.floor(Math.random()*6);
- if(Math.random()<.45)return captureValues[Math.floor(Math.random()*captureValues.length)];
+ if(Math.random()<.35)return captureValues[Math.floor(Math.random()*captureValues.length)];
  const other=weights.map((w,i)=>captureValues.includes(i+1)?0:w);
  return weightedDice(other);
 }
