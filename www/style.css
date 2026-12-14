@@ -108,3 +108,21 @@ body{height:100dvh}
  .developer-credit{padding:4px 10px;font-size:11px}
  #game .board-wrap{width:min(100%,calc(100dvh - 270px))}
 }
+
+
+/* Restore the original edge-to-edge playing layout on every game mode. */
+html,body{width:100%;max-width:100%;overflow:hidden}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{width:100%;max-width:100%;margin:0}
+#game{width:100%;max-width:none;margin:0}
+#game .player-row{width:100%;max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#game .player-card{min-width:0}
+#game .board-wrap{width:min(100%,calc(100dvh - 300px));max-width:100%;margin:8px auto;flex:0 1 auto}
+#game .status{width:100%;max-width:none;border-radius:14px;margin-left:0;margin-right:0}
+.developer-credit{display:none!important}
+@media(max-height:680px){
+ #game .board-wrap{width:min(100%,calc(100dvh - 270px));max-width:100%}
+}
+@media(max-height:560px){
+ #game .board-wrap{width:min(100%,calc(100dvh - 245px));max-width:100%}
+}
