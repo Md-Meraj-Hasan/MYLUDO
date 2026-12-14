@@ -41,6 +41,9 @@ if len(sys.argv) == 1 or sys.argv[1] == "source":
             "Turbo move timer, missed-move elimination and results handlers are present")
     require("30000" in app and "10000" in app,
             "Turbo has a 30-second time bank and 10-second move clock")
+    require("turboMaxMoves:count===2?30:count===4?18:24" in app and
+            "function finishTurboGame()" in app,
+            "Turbo uses fixed per-player move limits and score-based match results")
     for element_id in ("modeHud", "modeTimer", "modeScores", "startGame", "board"):
         require(f'id="{element_id}"' in html, f"HTML element #{element_id} exists")
     require(".mode-hud" in css and ".score-chip" in css,
