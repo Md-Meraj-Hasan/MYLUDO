@@ -19,18 +19,28 @@ if len(sys.argv) == 1 or sys.argv[1] == "source":
     for mode in ("classic", "supreme", "turbo", "ninja"):
         require(f'data-mode="{mode}"' in html, f"{mode} mode selector exists")
         require(f"{mode}:" in app, f"{mode} mode metadata exists")
-    require("selectedMode!=='classic'&&selectedMode!=='supreme'" in app,
-            "unimplemented modes remain gated instead of entering another ruleset")
-    require("state.mode==='supreme'?1+Math.floor(Math.random()*6):chooseDiceValue()" in app,
-            "Supreme uses its own fair dice path; Classic keeps its weighted dice function")
+    require("selectedMode!=='classic'&&selectedMode!=='supreme'&&selectedMode!=='turbo'" in app,
+            "only Classic, Supreme and the separate Turbo engine are active")
+    require("state.dice=(state.mode==='supreme')?1+Math.floor(Math.random()*6):chooseDiceValue()" in app,
+            "Supreme keeps fair dice and Classic keeps its weighted dice path")
     require("function chooseDiceValue()" in app and "function weightedDice(weights)" in app,
             "Classic weighted dice functions are present")
+    require("if(state.mode==='turbo')return drawTurboDice(currentPlayer())" in app and
+            "function drawTurboDice(player)" in app,
+            "Turbo uses its own balanced dice sequence")
+    require("state.mode!=='turbo'&&state.sixStreak>=3" in app,
+            "Turbo does not apply the three-consecutive-sixes skip rule")
     require("state.tokenPoints[tag]+=points.length" in app and "state.tokenPoints[tag]+=56" in app,
-            "Supreme step points and home bonus are present")
-    require("state.tokens[otherTag]=state.mode==='supreme'?0:-1" in app,
-            "capture return position is mode-specific")
+            "Supreme and Turbo step points and home bonus are present")
+    require("(state.mode==='supreme'||state.mode==='turbo')?0:-1" in app,
+            "Supreme and Turbo capture return positions are mode-specific")
     require("function startSupremeTimer()" in app and "function finishSupremeGame()" in app,
             "Supreme timer and match-end handlers are present")
+    require("function startTurboTimer()" in app and "function turboMissedMove(player)" in app and
+            "function finishTurboGame()" in app,
+            "Turbo move timer, missed-move elimination and results handlers are present")
+    require("30000" in app and "10000" in app,
+            "Turbo has a 30-second time bank and 10-second move clock")
     for element_id in ("modeHud", "modeTimer", "modeScores", "startGame", "board"):
         require(f'id="{element_id}"' in html, f"HTML element #{element_id} exists")
     require(".mode-hud" in css and ".score-chip" in css,
@@ -54,8 +64,9 @@ with zipfile.ZipFile(apk) as archive:
         bundled = archive.read(entry).decode("utf-8")
         if asset == "app.js":
             require("function startSupremeTimer()" in bundled and
+                    "function startTurboTimer()" in bundled and
                     "function chooseDiceValue()" in bundled,
-                    "APK JavaScript contains Supreme and Classic rule handlers")
+                    "APK JavaScript contains Supreme, Turbo and Classic rule handlers")
         elif asset == "index.html":
             require('data-mode="supreme"' in bundled and 'id="modeHud"' in bundled,
                     "APK HTML contains Supreme selector and HUD")
