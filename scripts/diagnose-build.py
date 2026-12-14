@@ -42,8 +42,8 @@ if len(sys.argv) == 1 or sys.argv[1] == "source":
             "Turbo does not apply the three-consecutive-sixes skip rule")
     require("state.tokenPoints[tag]+=points.length" in app and "state.tokenPoints[tag]+=56" in app,
             "Supreme and Turbo step points and home bonus are present")
-    require("(state.mode==='supreme'||state.mode==='turbo')?0:-1" in app,
-            "Supreme and Turbo capture return positions are mode-specific")
+    require("(state.mode==='supreme'||state.mode==='turbo'||state.mode==='ninja')?0:-1" in app,
+            "Supreme, Turbo and Ninja capture return positions are mode-specific")
     require("function startSupremeTimer()" in app and "function finishSupremeGame()" in app,
             "Supreme timer and match-end handlers are present")
     require("function startTurboTimer()" in app and "function turboMissedMove(player)" in app and
@@ -78,9 +78,10 @@ with zipfile.ZipFile(apk) as archive:
         if asset == "app.js":
             require("function startSupremeTimer()" in bundled and
                     "function startTurboTimer()" in bundled and
+                    "function startNinjaTimer()" in bundled and
                     "function chooseDiceValue()" in bundled,
-                    "APK JavaScript contains Supreme, Turbo and Classic rule handlers")
+                    "APK JavaScript contains Supreme, Turbo, Ninja and Classic rule handlers")
         elif asset == "index.html":
-            require('data-mode="supreme"' in bundled and 'id="modeHud"' in bundled,
+            require('data-mode="supreme"' in bundled and 'data-mode="ninja"' in bundled and 'id="modeHud"' in bundled,
                     "APK HTML contains Supreme selector and HUD")
 print("DIAGNOSIS: APK verification completed successfully.")
