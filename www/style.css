@@ -52,3 +52,10 @@
 .mode-hud{display:none!important}
 .player-name{display:flex;align-items:center;justify-content:center;gap:4px;min-height:32px}
 .player-name .player-score,.player-name .player-clock{font-size:clamp(8px,2.3vw,10px);font-weight:800;white-space:nowrap;opacity:.96}
+
+
+/* Ninja: show the next move and a compact upcoming sequence inside the existing dice, without changing its size or position. */
+.player-controls .dice.ninja-preview{flex-direction:column;gap:3px;padding:4px 2px;line-height:1;overflow:hidden}
+.player-controls .dice.ninja-preview .ninja-next{display:block;font-size:clamp(29px,7.2vw,39px);font-weight:900;line-height:1}
+.player-controls .dice.ninja-preview .ninja-upcoming{display:block;width:100%;font-size:clamp(8px,2.1vw,10px);font-weight:800;line-height:1.1;letter-spacing:-.2px;white-space:nowrap;color:#647084}
+.player-controls .dice.ninja-preview.active .ninja-upcoming{color:#42536a}
