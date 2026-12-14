@@ -34,3 +34,11 @@
 .mode-panel{max-width:440px;margin:12px auto 20px;padding:14px 16px}
 .mode-panel .mode-picker{margin:0}
 .mode-panel .mode-heading{text-align:center;font-size:14px}
+
+/* Supreme mode: match timer and live score strip. */
+.mode-hud{max-width:720px;margin:6px auto 8px;padding:8px 10px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.mode-hud.hidden{display:none!important}
+.mode-timer{font-size:12px;font-weight:900;white-space:nowrap;color:var(--ink)}
+.mode-timer strong{font-size:19px;font-variant-numeric:tabular-nums;margin-left:5px;color:#b42318}
+.mode-scores{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+.score-chip{border:1.5px solid;border-radius:8px;padding:5px 7px;font-size:11px;font-weight:900;white-space:nowrap;background:var(--paper);color:var(--ink)}
