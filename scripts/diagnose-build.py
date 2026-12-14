@@ -19,8 +19,18 @@ if len(sys.argv) == 1 or sys.argv[1] == "source":
     for mode in ("classic", "supreme", "turbo", "ninja"):
         require(f'data-mode="{mode}"' in html, f"{mode} mode selector exists")
         require(f"{mode}:" in app, f"{mode} mode metadata exists")
-    require("selectedMode!=='classic'&&selectedMode!=='supreme'&&selectedMode!=='turbo'" in app,
-            "only Classic, Supreme and the separate Turbo engine are active")
+    require("selectedMode!=='classic'&&selectedMode!=='supreme'&&selectedMode!=='turbo'&&selectedMode!=='ninja'" in app,
+            "Classic, Supreme, Turbo and the separate Ninja engine are active")
+    require("function shuffledNinjaDeck()" in app and "Array.from({length:30}" in app and
+            "function drawNinjaMove(player)" in app,
+            "Ninja has a separate 30-move deck with five occurrences of each value 1–6")
+    require("ninjaDone:new Set()" in app and "function finishNinjaGame()" in app,
+            "Ninja has its own per-player move completion and score-based results")
+    require("function ninjaMissedMove(player)" in app and
+            "No elimination penalty." in app and "state.eliminated.add(player)" not in app[app.index("function ninjaMissedMove(player)"):app.index("function renderNinjaHud()")],
+            "Ninja missed moves do not eliminate players")
+    require("function startNinjaTimer()" in app and "function renderNinjaHud()" in app,
+            "Ninja has its own timer, time bank and upcoming-move preview")
     require("state.dice=(state.mode==='supreme')?1+Math.floor(Math.random()*6):chooseDiceValue()" in app,
             "Supreme keeps fair dice and Classic keeps its weighted dice path")
     require("function chooseDiceValue()" in app and "function weightedDice(weights)" in app,
