@@ -196,9 +196,9 @@ function chooseDiceValue(){
   tag.startsWith(currentPlayer()+'_')&&state.tokens[tag]>=0
  );
  const needsLaunch=!playerHasTokenOnBoard;
- const weights=state.sixStreak>=2
-  ?[.196,.196,.196,.196,.196,.02]
-  :needsLaunch?[.11,.11,.11,.11,.11,.45]
+ const weights=needsLaunch
+  ?[.11,.11,.11,.11,.11,.45]
+  :state.sixStreak>=2?[.196,.196,.196,.196,.196,.02]
   :[.14,.14,.14,.14,.14,.30];
  // Preserve the three-consecutive-sixes rule and make the no-token-on-board
  // launch chance exact; capture weighting applies to normal board play.
