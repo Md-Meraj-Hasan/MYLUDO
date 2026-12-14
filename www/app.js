@@ -190,8 +190,19 @@ function captureDiceValues(){
 }
 function chooseDiceValue(){
  const captureValues=captureDiceValues();
- const weights=state.sixStreak>=2?[.196,.196,.196,.196,.196,.02]:[.14,.14,.14,.14,.14,.30];
- if(!captureValues.length)return weightedDice(weights);
+ // If this player has no token on the board (1–4 tokens may be in the yard),
+ // give a fixed 45% chance of rolling six to help launch a token.
+ const playerHasTokenOnBoard=Object.keys(state.tokens).some(tag=>
+  tag.startsWith(currentPlayer()+'_')&&state.tokens[tag]>=0
+ );
+ const needsLaunch=!playerHasTokenOnBoard;
+ const weights=state.sixStreak>=2
+  ?[.196,.196,.196,.196,.196,.02]
+  :needsLaunch?[.11,.11,.11,.11,.11,.45]
+  :[.14,.14,.14,.14,.14,.30];
+ // Preserve the three-consecutive-sixes rule and make the no-token-on-board
+ // launch chance exact; capture weighting applies to normal board play.
+ if(needsLaunch||!captureValues.length)return weightedDice(weights);
  if(captureValues.length===6)return 1+Math.floor(Math.random()*6);
  if(Math.random()<.30)return captureValues[Math.floor(Math.random()*captureValues.length)];
  const other=weights.map((w,i)=>captureValues.includes(i+1)?0:w);
