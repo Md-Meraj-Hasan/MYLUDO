@@ -44,13 +44,11 @@
 .score-chip{border:1.5px solid;border-radius:8px;padding:5px 7px;font-size:11px;font-weight:900;white-space:nowrap;background:var(--paper);color:var(--ink)}
 
 
-/* Compact live mode information sits beside the active player's dice. */
-.player-controls{justify-content:flex-start;gap:6px;min-width:0}
-.player-controls .dice{flex:0 0 clamp(58px,16vw,76px);width:clamp(58px,16vw,76px);height:clamp(58px,16vw,76px);font-size:clamp(28px,7vw,36px)}
-.mode-hud{flex:1 1 0;min-width:0;width:0;max-width:none;margin:0;padding:4px;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;border-radius:9px;box-shadow:none}
-.mode-hud.hidden{display:none!important}
-.mode-timer{font-size:9px;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
-.mode-timer strong{display:inline;font-size:12px;margin-left:2px}
-.mode-scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;justify-content:stretch}
-.score-chip{min-width:0;padding:3px 2px;border-width:1px;border-radius:5px;font-size:8px;line-height:1.1;text-align:center;white-space:normal;overflow-wrap:anywhere}
-@media(max-width:380px){.player-controls{gap:4px}.player-controls .dice{flex-basis:58px;width:58px;height:58px}.mode-hud{padding:3px;gap:3px}.mode-timer{font-size:8px}.mode-timer strong{font-size:11px}.score-chip{font-size:7px;padding:3px 1px}}
+
+
+/* Keep original dice dimensions, centering and player-card geometry in every mode. */
+.player-controls{justify-content:center;gap:0;min-width:0}
+.player-controls .dice{flex:0 0 clamp(70px,20vw,96px);width:clamp(70px,20vw,96px);height:clamp(70px,20vw,96px);font-size:clamp(32px,8vw,44px)}
+.mode-hud{display:none!important}
+.player-name{display:flex;align-items:center;justify-content:center;gap:4px;min-height:32px}
+.player-name .player-score,.player-name .player-clock{font-size:clamp(8px,2.3vw,10px);font-weight:800;white-space:nowrap;opacity:.96}
