@@ -133,3 +133,34 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #game .player-name>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #game .player-name .player-clock{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:19px;padding:2px 5px;border-radius:5px;background:#ffffff35;border:1px solid #ffffffa8;color:#fff;font-size:clamp(10px,2.8vw,12px);font-weight:1000;line-height:1;letter-spacing:.1px;text-shadow:0 1px 2px #0009;opacity:1}
 #game .player-card.active .player-name .player-clock{background:#fff;color:#172033;text-shadow:none;border-color:#fff}
+
+
+/* First screen: make the mode chooser consistently fill the available viewport width. */
+#app>.mode-panel{
+  display:block;
+  width:100%;
+  max-width:none;
+  min-width:0;
+  margin:8px 0 12px;
+  padding:12px clamp(8px,2.5vw,16px);
+  box-sizing:border-box;
+}
+#app>.mode-panel .mode-picker{width:100%;min-width:0}
+#app>.mode-panel .mode-options{
+  display:grid;
+  width:100%;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(4px,1.5vw,8px);
+}
+#app>.mode-panel .mode-option{
+  width:100%;
+  min-width:0;
+  max-width:none;
+  box-sizing:border-box;
+}
+#app>.mode-panel .mode-name{white-space:normal;text-align:center}
+@media(max-width:360px){
+  #app>.mode-panel{padding-left:6px;padding-right:6px}
+  #app>.mode-panel .mode-options{gap:3px}
+  #app>.mode-panel .mode-option{padding-left:1px;padding-right:1px}
+}
