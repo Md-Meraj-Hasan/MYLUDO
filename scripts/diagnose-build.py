@@ -36,8 +36,7 @@ if len(sys.argv) == 1 or sys.argv[1] == "source":
     require(".mode-hud" in css and ".score-chip" in css,
             "Supreme HUD styles are present")
     print("DIAGNOSIS: Source checks completed. These are structural checks, not simulated gameplay.")
-    if len(sys.argv) == 1:
-        raise SystemExit(0)
+    raise SystemExit(0)
 
 apk = Path(sys.argv[2] if len(sys.argv) > 2 else
            root / "android/app/build/outputs/apk/debug/app-debug.apk")
