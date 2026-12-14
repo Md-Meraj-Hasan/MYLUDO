@@ -84,10 +84,28 @@ $('effectSoundToggle').addEventListener('click',()=>{effectSoundEnabled=!effectS
 updateSoundButtons();
 function buildNames(){const n=Number($('playerCount').value);const ps=n===2?['Green','Red']:n===3?['Green','Blue','Red']:ORDER;const holder=$('nameInputs');holder.innerHTML='';ps.forEach((p,i)=>{const wrap=document.createElement('label');wrap.className='name-field';wrap.innerHTML=`${p} player<input maxlength="12" autocomplete="off" value="${p}" aria-label="${p} player name">`;wrap.querySelector('input').dataset.player=p;holder.appendChild(wrap)});}
 $('playerCount').addEventListener('change',buildNames);buildNames();
+let selectedMode='classic';
+const MODE_INFO={
+ classic:{label:'Nice Classic',description:'Your original Nice Ludo rules.'},
+ supreme:{label:'Supreme',description:'Point-based mode: all tokens open, timed play and bonus turns.'},
+ turbo:{label:'Turbo',description:'Fast mode: shared dice sequence, quick turns and points.'},
+ ninja:{label:'Ninja',description:'Dice-less mode: upcoming move numbers, points and bonus turns.'}
+};
+function selectLudoMode(mode){
+ if(!MODE_INFO[mode])return;
+ selectedMode=mode;
+ document.querySelectorAll('.mode-option').forEach(button=>{
+  const active=button.dataset.mode===mode;
+  button.classList.toggle('selected',active);
+  button.setAttribute('aria-pressed',String(active));
+ });
+ $('modeDescription').textContent=MODE_INFO[mode].description;
+}
+document.querySelectorAll('.mode-option').forEach(button=>button.addEventListener('click',()=>selectLudoMode(button.dataset.mode)));
 function pathForGreen(){const p=[];for(let i=1;i<6;i++)p.push([i,6]);for(let i=5;i>=0;i--)p.push([6,i]);p.push([7,0],[8,0]);for(let i=1;i<6;i++)p.push([8,i]);for(let i=9;i<15;i++)p.push([i,6]);p.push([14,7],[14,8]);for(let i=13;i>8;i--)p.push([i,8]);for(let i=9;i<15;i++)p.push([8,i]);p.push([7,14],[6,14]);for(let i=13;i>8;i--)p.push([6,i]);for(let i=5;i>=0;i--)p.push([i,8]);p.push([0,7],[0,6]);for(let i=1;i<7;i++)p.push([i,7]);return p;}
 function rotate(path){return path.map(([x,y])=>[14-y,x]);}
 function makePaths(){const g=pathForGreen();const b=rotate(g),r=rotate(b),y=rotate(r);return {Green:g,Blue:b,Red:r,Yellow:y};}
-function startGame(){const count=Number($('playerCount').value);const players=count===2?['Green','Red']:count===3?['Green','Blue','Red']:ORDER.slice();const names={};for(const input of document.querySelectorAll('#nameInputs input')){const v=input.value.trim();if(!/^(?=.{1,12}$)[A-Za-z]+(?: [A-Za-z]+)*$/.test(v)){showModal('Name Not Accepted','Please enter 1–12 letters; spaces between words are allowed.');input.focus();return;}names[input.dataset.player]=v;}
+function startGame(){if(selectedMode!=='classic'){showModal('Mode Rules Not Activated',MODE_INFO[selectedMode].label+' has its own separate rules engine. It will be enabled after its rule handler is implemented and tested. Nice Classic remains fully playable.');return;}const count=Number($('playerCount').value);const players=count===2?['Green','Red']:count===3?['Green','Blue','Red']:ORDER.slice();const names={};for(const input of document.querySelectorAll('#nameInputs input')){const v=input.value.trim();if(!/^(?=.{1,12}$)[A-Za-z]+(?: [A-Za-z]+)*$/.test(v)){showModal('Name Not Accepted','Please enter 1–12 letters; spaces between words are allowed.');input.focus();return;}names[input.dataset.player]=v;}
  const tokens={};players.forEach(p=>{for(let i=0;i<4;i++)tokens[`${p}_${i}`]=-1;});state={players, names, tokens, paths:makePaths(),current:0,dice:0,canMove:false,sixStreak:0,snapshot:null,captured:new Set(),finishOrder:[],gameOver:false,rolling:false,animating:false,moveLocked:false};saveSnapshot();$('playerSetup').classList.add('hidden');$('game').classList.remove('hidden');renderPlayerCards();drawBoard();renderStatus();playSound('start');startBackgroundMusic();}
 $('startGame').addEventListener('click',startGame);
 $('newGame').addEventListener('click',()=>showConfirm('Start New Game?','Your current game progress will be lost. Do you want to start a new game?'));
