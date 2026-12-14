@@ -17,6 +17,16 @@
     <label for="playerCount">Number of players</label>
     <select id="playerCount"><option value="2">2 Players</option><option value="3">3 Players</option><option value="4" selected>4 Players</option></select>
     <div id="nameInputs" class="name-inputs"></div>
+    <section class="mode-picker" aria-label="Select Ludo mode">
+      <div class="mode-heading">SELECT LUDO</div>
+      <div class="mode-options">
+        <button class="mode-option selected" type="button" data-mode="classic" aria-pressed="true"><span class="mode-icon">♟️</span><span class="mode-name">Classic</span></button>
+        <button class="mode-option" type="button" data-mode="supreme" aria-pressed="false"><span class="mode-icon">🏆</span><span class="mode-name">Supreme</span></button>
+        <button class="mode-option" type="button" data-mode="turbo" aria-pressed="false"><span class="mode-icon">⚡</span><span class="mode-name">Turbo</span></button>
+        <button class="mode-option" type="button" data-mode="ninja" aria-pressed="false"><span class="mode-icon">🥷</span><span class="mode-name">Ninja</span></button>
+      </div>
+      <p id="modeDescription" class="mode-description">Your original Nice Ludo rules.</p>
+    </section>
     <button id="startGame" class="primary">START GAME</button>
     <p class="hint">Offline game · Touch the dice to roll and tap a highlighted token to move.</p>
   </section>
