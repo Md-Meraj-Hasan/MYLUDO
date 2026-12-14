@@ -47,6 +47,9 @@ jobs:
       - name: Check JavaScript syntax
         run: node --check www/app.js
 
+      - name: Run Ludo source diagnostics
+        run: python3 scripts/diagnose-build.py source
+
       - name: Install dependencies
         run: npm install
 
@@ -129,6 +132,9 @@ jobs:
           chmod +x gradlew
           ./gradlew --stop
           ./gradlew assembleDebug --no-daemon
+
+      - name: Verify generated APK and bundled game assets
+        run: python3 scripts/diagnose-build.py apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
