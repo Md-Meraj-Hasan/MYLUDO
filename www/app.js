@@ -88,6 +88,35 @@ $('effectSoundToggle').addEventListener('click',()=>{effectSoundEnabled=!effectS
 updateSoundButtons();
 function buildNames(){const n=Number($('playerCount').value);const ps=n===2?['Green','Red']:n===3?['Green','Blue','Red']:ORDER;const holder=$('nameInputs');holder.innerHTML='';ps.forEach((p,i)=>{const wrap=document.createElement('label');wrap.className='name-field';wrap.innerHTML=`${p} player<input maxlength="12" autocomplete="off" value="${p}" aria-label="${p} player name">`;wrap.querySelector('input').dataset.player=p;holder.appendChild(wrap)});}
 $('playerCount').addEventListener('change',buildNames);buildNames();
+const GAME_SAVE_KEY='niceLudo.activeGame.v1';
+let resumeRequested=false;
+function persistGame(){
+ if(!state||state.gameOver){try{localStorage.removeItem(GAME_SAVE_KEY);}catch(_){}return;}
+ try{
+  const payload={state,supremeEndsAt,savedAt:Date.now()};
+  localStorage.setItem(GAME_SAVE_KEY,JSON.stringify(payload,(_,v)=>v instanceof Set?{$set:[...v]}:v));
+ }catch(e){console.warn('Game progress could not be saved',e);}
+}
+function readSavedGame(){
+ try{
+  const raw=localStorage.getItem(GAME_SAVE_KEY);if(!raw)return null;
+  const data=JSON.parse(raw,(_,v)=>v&&Array.isArray(v.$set)?new Set(v.$set):v);
+  if(!data||!data.state||!Array.isArray(data.state.players)||!data.state.tokens||!data.state.paths)return null;
+  return data;
+ }catch(e){console.warn('Saved game could not be read',e);return null;}
+}
+function resumeSavedGame(){
+ const data=readSavedGame();if(!data)return;
+ resumeRequested=false;state=data.state;supremeEndsAt=data.supremeEndsAt||0;
+ state.rolling=false;state.animating=false;state.moveLocked=false;
+ state.canMove=!!state.canMove&&!state.gameOver;
+ $('playerSetup').classList.add('hidden');document.querySelector('.mode-panel').classList.add('hidden');$('game').classList.remove('hidden');
+ renderPlayerCards();drawBoard();renderStatus();startBackgroundMusic();
+ if(state.mode==='supreme'){if(supremeEndsAt<=Date.now())finishSupremeGame();else{clearInterval(supremeTimerId);supremeTimerId=setInterval(()=>{if(!state||state.mode!=='supreme'||state.gameOver){clearInterval(supremeTimerId);supremeTimerId=null;return;}renderSupremeHud();if(Date.now()>=supremeEndsAt)finishSupremeGame();},250);renderSupremeHud();}}
+ if(state.mode==='turbo'){state.turboPaused=false;startTurboTurnClock();startTurboTimer();}
+ if(state.mode==='ninja'){state.ninjaPaused=false;startNinjaTurnClock();startNinjaTimer();}
+ persistGame();
+}
 let selectedMode='classic';
 const MODE_INFO={
  classic:{label:'Nice Classic',description:'Your original Nice Ludo rules.'},
@@ -121,7 +150,7 @@ $('modalConfirm').addEventListener('click',()=>{
   if(appPlugin&&appPlugin.exitApp)appPlugin.exitApp();
   return;
  }
- closeModal();clearInterval(supremeTimerId);supremeTimerId=null;clearInterval(turboTimerId);turboTimerId=null;clearInterval(ninjaTimerId);ninjaTimerId=null;state=null;$('game').classList.add('hidden');$('modeHud').classList.add('hidden');document.querySelector('.mode-panel').classList.remove('hidden');$('playerSetup').classList.remove('hidden');buildNames();
+ if(resumeRequested){resumeSavedGame();closeModal();return;}closeModal();try{localStorage.removeItem(GAME_SAVE_KEY);}catch(_){}clearInterval(supremeTimerId);supremeTimerId=null;clearInterval(turboTimerId);turboTimerId=null;clearInterval(ninjaTimerId);ninjaTimerId=null;state=null;$('game').classList.add('hidden');$('modeHud').classList.add('hidden');document.querySelector('.mode-panel').classList.remove('hidden');$('playerSetup').classList.remove('hidden');buildNames();
 });
 const nativeAppPlugin=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
 if(nativeAppPlugin&&nativeAppPlugin.addListener){
@@ -165,7 +194,7 @@ function tokenCell(tag){const p=tag.split('_')[0],pos=state.tokens[tag];if(pos<0
 function renderTokens(){const svg=$('board');svg.querySelectorAll('.token-layer').forEach(e=>e.remove());const layer=svgEl('g',{class:'token-layer'});const groups={};for(const [tag,pos] of Object.entries(state.tokens)){if(pos<0)continue;const p=tag.split('_')[0],cell=state.paths[p][pos],key=cell.join(',');(groups[key]||(groups[key]=[])).push(tag);}const movable=new Set(state.canMove?movableTokens():[]);const tags=Object.keys(state.tokens);tags.sort((a,b)=>Number(a.startsWith(currentPlayer()+'_'))-Number(b.startsWith(currentPlayer()+'_')));for(const tag of tags){const p=tag.split('_')[0],pos=state.tokens[tag];let [cx,cy]=tokenCell(tag);if(pos>=0){const cell=state.paths[p][pos],g=groups[cell.join(',')];if(g.length>1){const offsets=[[-.22,-.22],[.22,-.22],[-.22,.22],[.22,.22]],o=offsets[g.indexOf(tag)%4];cx+=o[0];cy+=o[1];}}const x=cx*40,y=cy*40;const g=svgEl('g',{class:'token-layer',transform:`translate(${x} ${y})`},layer);const circle=svgEl('circle',{cx:0,cy:0,r:g&&pos>=0&&groups[state.paths[p][pos].join(',')].length>1?13:16,fill:'#000',stroke:movable.has(tag)?'#111':'#000','stroke-width':movable.has(tag)?4:1,'stroke-dasharray':movable.has(tag)?'4 3':'none',class:'token'+(movable.has(tag)?' movable':'')},g);svgEl('circle',{cx:0,cy:0,r:12,fill:COLORS[p].token,stroke:COLORS[p].token},g);svgEl('circle',{cx:0,cy:0,r:7.5,fill:COLORS[p].inner},g);svgEl('circle',{cx:0,cy:0,r:5.5,fill:'none',stroke:'#fff','stroke-width':1.5},g);g.style.cursor='pointer';g.addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation();moveToken(tag);},{passive:false});} }
 function renderInlineModeInfo(clockText=''){const headerTimer=$('headerTimer');if(headerTimer){headerTimer.textContent=clockText;headerTimer.classList.toggle('hidden',!clockText||!state||state.mode==='classic');}if(!state)return;for(const p of state.players){const label=$('card-'+p)?.querySelector('.player-name');if(!label)continue;label.textContent='';const name=document.createElement('span');name.textContent=state.names[p];label.appendChild(name);}}
 function renderNinjaDice(dice,player,active){const index=state.ninjaDeckIndex[player]||0,deck=state.ninjaDecks[player]||[],hasRolled=active&&!!state.dice,sequence=hasRolled?[state.dice,...deck.slice(index,index+5)]:deck.slice(index,index+6),values=sequence.slice(0,6),currentIndex=active?0:-1;dice.classList.add('ninja-preview');dice.innerHTML='<span class="ninja-sequence">'+values.map((value,i)=>'<span class="ninja-number'+(i===currentIndex?' current':'')+'">'+value+'</span>').join('')+'</span>';dice.setAttribute('aria-label',state.names[player]+' next six moves '+values.join(', '));}
-function renderStatus(){const p=currentPlayer();$('modeHud')?.classList.add('hidden');if(state.mode==='supreme')renderSupremeHud();else if(state.mode==='turbo')renderTurboHud();else if(state.mode==='ninja')renderNinjaHud();else renderInlineModeInfo();for(const p2 of ORDER){const card=$(`card-${p2}`),dice=$(`dice-${p2}`);if(!card||!dice)continue;const active=p2===p&&!state.gameOver;card.classList.toggle('active',active);card.style.setProperty('--turn-color',COLORS[p2].name);dice.style.setProperty('--turn-color',COLORS[p2].name);dice.classList.toggle('active',active&&!state.canMove&&!state.rolling&&!state.animating);dice.disabled=!active||state.canMove||state.rolling||state.animating||state.gameOver;const controls=dice.parentElement,showScore=['supreme','turbo','ninja'].includes(state.mode)&&state.players.includes(p2);controls.classList.toggle('scoring-controls',showScore);let score=controls.querySelector('.player-disc-score');if(showScore){if(!score){score=document.createElement('div');score.className='player-disc-score';controls.appendChild(score);}score.textContent=String(state.scores[p2]||0)+' pts';}else if(score)score.remove();if(state.mode==='ninja'&&state.players.includes(p2)){renderNinjaDice(dice,p2,active);dice.disabled=!active||state.canMove||state.rolling||state.animating||state.gameOver;}else{dice.classList.remove('ninja-preview');dice.textContent=(active&&state.dice)?String(state.dice):'?';}}}
+function renderStatus(){const p=currentPlayer();$('modeHud')?.classList.add('hidden');if(state.mode==='supreme')renderSupremeHud();else if(state.mode==='turbo')renderTurboHud();else if(state.mode==='ninja')renderNinjaHud();else renderInlineModeInfo();for(const p2 of ORDER){const card=$(`card-${p2}`),dice=$(`dice-${p2}`);if(!card||!dice)continue;const active=p2===p&&!state.gameOver;card.classList.toggle('active',active);card.style.setProperty('--turn-color',COLORS[p2].name);dice.style.setProperty('--turn-color',COLORS[p2].name);dice.classList.toggle('active',active&&!state.canMove&&!state.rolling&&!state.animating);dice.disabled=!active||state.canMove||state.rolling||state.animating||state.gameOver;const controls=dice.parentElement,showScore=['supreme','turbo','ninja'].includes(state.mode)&&state.players.includes(p2);controls.classList.toggle('scoring-controls',showScore);let score=controls.querySelector('.player-disc-score');if(showScore){if(!score){score=document.createElement('div');score.className='player-disc-score';controls.appendChild(score);}score.textContent=String(state.scores[p2]||0)+' pts';}else if(score)score.remove();if(state.mode==='ninja'&&state.players.includes(p2)){renderNinjaDice(dice,p2,active);dice.disabled=!active||state.canMove||state.rolling||state.animating||state.gameOver;}else{dice.classList.remove('ninja-preview');dice.textContent=(active&&state.dice)?String(state.dice):'?';}}persistGame();}
 function rerender(){renderPlayerCards();drawBoard();renderStatus();}
 function captureDiceValues(){
  const p=currentPlayer(),values=[];
@@ -275,3 +304,14 @@ function showModal(title,message){$('modalTitle').textContent=title;$('modalMess
 function showConfirm(title,message){$('modalCancel').textContent='CANCEL';$('modalConfirm').textContent='NEW GAME';$('modalTitle').textContent=title;$('modalMessage').textContent=message;$('modalOk').classList.add('hidden');$('modalCancel').classList.remove('hidden');$('modalConfirm').classList.remove('hidden');$('modal').classList.remove('hidden');}
 $('modalOk').addEventListener('click',closeModal);
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal();});
+
+/* Offer to restore an unfinished match after an unexpected app/process exit. */
+const pendingSavedGame=readSavedGame();
+if(pendingSavedGame){
+ resumeRequested=true;
+ showConfirm('Resume Previous Game?','A saved '+(MODE_INFO[pendingSavedGame.state.mode]?.label||'')+' match was found. Resume where you left off, or choose Cancel to start from the home page.');
+ $('modalCancel').textContent='CANCEL';
+ $('modalConfirm').textContent='RESUME GAME';
+}
+window.addEventListener('pagehide',persistGame);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persistGame();});
